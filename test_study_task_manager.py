@@ -1,6 +1,9 @@
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 from study_task_manager import (
     TaskError,
@@ -8,6 +11,7 @@ from study_task_manager import (
     complete_task,
     delete_task,
     load_tasks,
+    main,
 )
 
 
@@ -46,6 +50,17 @@ class StudyTaskManagerTests(unittest.TestCase):
     def test_invalid_due_date_is_rejected(self) -> None:
         with self.assertRaises(TaskError):
             add_task(self.data_file, "Tugas", "Fisika", "20-12-2026")
+
+    def test_no_arguments_lists_tasks(self) -> None:
+        output = StringIO()
+        with (
+            patch("study_task_manager.DEFAULT_DATA_FILE", self.data_file),
+            redirect_stdout(output),
+        ):
+            exit_code = main([])
+
+        self.assertEqual(exit_code, 0)
+        self.assertIn("Belum ada tugas belajar.", output.getvalue())
 
 
 if __name__ == "__main__":

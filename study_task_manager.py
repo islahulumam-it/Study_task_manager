@@ -157,7 +157,9 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_DATA_FILE,
         help="Lokasi file JSON (default: study_tasks.json di folder program)",
     )
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers = parser.add_subparsers(dest="command")
+    subparsers.required = False
+    parser.set_defaults(command="list")
 
     add_parser = subparsers.add_parser("add", help="Tambahkan tugas")
     add_parser.add_argument("title", help="Judul tugas")
